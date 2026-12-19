@@ -2,7 +2,7 @@
  * @Author: JohnJeep
  * @Date: 2026-05-31 10:13:59
  * @LastEditors: JohnJeep
- * @LastEditTime: 2026-12-25 23:37:59
+ * @LastEditTime: 2026-12-26 20:01:06
  * @Description: Claude Code Using
  * Copyright (c) 2026 by John Jeep, All Rights Reserved.
 -->
@@ -89,6 +89,35 @@ Claude 的"永久说明书"。
 └── .mcp.json
 ```
 
+“上下文工程（Context Engineering）”——即如何在有限的 Context Window 里，以最低的 Token 成本、最高的准确率，把正确的指令和工具在正确的时机喂给模型。
+
+
+| 机制           | 底层触发方式                                                                          | 解决什么问题                                 | 典型形态 / 例子                                          |
+| -------------- | ------------------------------------------------------------------------------------- | -------------------------------------------- | -------------------------------------------------------- |
+| Rules（规则）  | 作用域驱动（从当前目录向上回溯到仓库根目录，自动继承、按路径去重，受 Token 预算控制） | 长期约束与规范：“永远要遵守什么、禁止做什么” | `GEMINI.md`、`AGENTS.md`、编码规范、架构红线             |
+| Skills（技能） | 意图驱动（渐进式披露，按 `description` 语义触发）                                     | 特定任务的 SOP：“遇到某类需求，按哪几步做”   | `skills/<name>/SKILL.md`、发布流程、代码审查流、报表生成 |
+| MCP（工具）    | 工具调用（Function Calling）                                                          | 连接外部能力：“给 Agent 装上手脚”            | 查数据库、调 GitHub/Notion/浏览器 API                    |
+| Hooks（钩子）  | 生命周期事件（确定性脚本拦截，不依赖模型自觉）                                        | 硬性门禁：“在执行某动作前后强制跑一段程序”   | 提交前强制 lint、阻止危险命令执行                        |
+
+
+一个设计良好的 Skill 通常是一个文件夹，而不是单文件：
+```text
+skills/<skill-name>/
+├── SKILL.md       # 核心流程（保持精简，作为导航和主干）
+├── references/    # 庞杂的文档、API 手册（需要时再读）
+├── examples/      # 标准示例（需要时再抄）
+└── scripts/       # 封装好的可执行脚本（直接运行）
+```
+模型在执行到某一步时，才按相对路径去读 references/ 或执行 scripts/。这样就把 LLM 擅长的“模糊决策/编排” 和 代码擅长的“确定性执行” 结合了起来。
+
+
+如何写好一个好的 skill？
+- Rules 有预算上限；
+- 能放进 skill 的绝不放进常驻 Rules；
+- 打磨 description：它直接决定了 Agent 能不能在正确时机自动触发你的 Skill。必须写清 What（做什么）+ When（什么场景/关键词触发），甚至可以注明 When NOT（什么情况别用）。
+- 把复杂命令下沉到 scripts/：不要让 LLM 每次手拼一长串容易出错的正则或 Shell 管道，写成确定性脚本放进 scripts/，在 SKILL.md 里让它传参调用。
+- 严格遵守分层披露：SKILL.md 控制在一两百行内，大段模板、规范文档拆到 references/ 和 examples/，只在需要时引导模型去读。
+- 把重复的任务做成 skill，（比如“写周报”、“按团队规范提 PR”、“初始化某个模块”），写成 SKILL.md，然后开新对话测试：不主动提 Skill 名字，只说自然语言，看它能不能靠 description 自动触发并一次做对。
 
 
 **准则**
