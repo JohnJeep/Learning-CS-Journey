@@ -1,7 +1,7 @@
 ---
-trigger: always_on
-# trigger: glob
-# globs: "**/*.h, **/*.hpp, **/*.c, **/*.cc, **/*.cpp, **/*.cxx"
+# trigger: always_on
+trigger: glob
+globs: "**/*.h, **/*.hpp, **/*.c, **/*.cc, **/*.cpp, **/*.cxx"
 ---
 
 # C/C++ 代码格式强制规范
