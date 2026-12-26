@@ -2,9 +2,9 @@
  * @Author: JohnJeep
  * @Date: 2026-05-31 10:13:59
  * @LastEditors: JohnJeep
- * @LastEditTime: 2026-06-27 21:55:26
+ * @LastEditTime: 2026-12-25 23:37:59
  * @Description: Claude Code Using
- * Copyright (c) 2026 by John Jeep, All Rights Reserved. 
+ * Copyright (c) 2026 by John Jeep, All Rights Reserved.
 -->
 
 ## 1. .Claude
@@ -107,12 +107,25 @@ Claude 的"永久说明书"。
 
 ### 1.1. path-scoped rules
 
-处理文件级、目录级的规则。
+处理文件级、目录级的规则。 这种模式通常用 YAML frontmatter。
 
-这种模式通常用 YAML frontmatter。你定义一组 glob paths，只有当 Claude 触碰匹配文件时，规则才会被加载，平时，它不消耗
-token
+Rules trigger 类型的定义:
 
-**只在需要时才会被触发加载。**
+1. always_on
+- 行为：每轮请求都将完整规则内容无条件注入系统提示词。
+- 必填附加字段：无（建议附带 description 作为超出 20,000-token 规则预算降级时的回退摘要）。
+
+2. model_decision
+- 行为：渐进式披露。默认仅注入规则路径和 description，由模型判断当前任务匹配时再按需读取完整规则。
+- 必填附加字段：description。
+
+3. glob
+- 行为：当 Agent 读取、创建或编辑匹配指定路径模式的文件时自动激活。
+- 必填附加字段：globs（或单数 glob），多个模式用英文逗号分隔；以 * 开头的模式需用引号包裹（例如 globs: "*.ts, *.tsx"）。
+
+4. manual
+- 行为：不参与自动加载与常规上下文预算，仅当用户在对话中通过 @ 显式提及时才附加到当前消息中（注：官方文档注明 Antigravity CLI 不支持规则 mention）。
+- 必填附加字段：无。
 
 
 
@@ -381,7 +394,7 @@ Plugin 是将 MCP 服务器、斜杠命令、Skills 打包在一起的版本化�
 就是多个功能的"合集安装包"。
 
 Claude 插件的基石是 **MCP**——这是 Anthropic 在 2025 年 12 月发布的开放标准。它规范了 AI
-模型与外部数据及工具的连接方式，终结了以往每个服务都需要定制化集成的繁琐历史。 
+模型与外部数据及工具的连接方式，终结了以往每个服务都需要定制化集成的繁琐历史。
 
 **Plugin 包含什么：**
 
