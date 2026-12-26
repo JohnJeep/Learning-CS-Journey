@@ -4,6 +4,7 @@ description: Create branded architecture, architecture delta, IT current-state, 
 license: MIT
 metadata:
   version: "2.6"
+disable-model-invocation: true
 ---
 
 # Diagram Design

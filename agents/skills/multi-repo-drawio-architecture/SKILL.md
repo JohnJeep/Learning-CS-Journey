@@ -5,6 +5,7 @@ description: >-
   produce editable, publication-grade, gridless multi-page `.drawio` architecture,
   state-machine, workflow, and cross-repo sequence diagrams, validated to zero
   warnings and opened in VS Code Draw.io Integration for preview.
+disable-model-invocation: true
 ---
 
 # Multi-Repo Draw.io Architecture
